@@ -22,8 +22,8 @@ app.get("/health", (req, res)=>{
     });
 });
 
-app.use("/api/retaurants", restaurantRoutes);
-app.use("/api/retaurants", foodRoutes);
+app.use("/api/restaurants", restaurantRoutes);
+app.use("/api/restaurants", foodRoutes);
 
 const PORT = process.env.PORT || 5002;
 

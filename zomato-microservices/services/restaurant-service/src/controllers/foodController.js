@@ -6,77 +6,58 @@ const Food =
 
 
 // CREATE FOOD
-const createFood =
-  async (
-    req,
-    res
-  ) => {
+const createFood = async (req, res) => {
+  try {
+    const { restaurantId } = req.params;
+    const { foods } = req.body;
 
-    try {
-
-      const {
-        restaurantId
-      } = req.params;
-
-      const {
-        name,
-        price
-      } = req.body;
-
-
-      const restaurant =
-        await Restaurant.findById(
-          restaurantId
-        );
-
-
-      if (!restaurant) {
-
-        return res.status(404).json({
-          message:
-            "Restaurant not found"
-        });
-      }
-
-
-      if (
-        !name ||
-        price === undefined
-      ) {
-
-        return res.status(400).json({
-          message:
-            "Name and price are required"
-        });
-      }
-
-
-      const food =
-        await Food.create({
-          restaurantId,
-          name,
-          price
-        });
-
-
-      res.status(201).json({
-        message:
-          "Food created",
-
-        food
-      });
-
-    } catch (error) {
-
-      console.error(error);
-
-      res.status(400).json({
-        message:
-          "Invalid request"
+    if (!Array.isArray(foods) || foods.length === 0) {
+      return res.status(400).json({
+        message: "Foods array is required"
       });
     }
-  };
 
+    for (const food of foods) {
+      if (
+        !food.name ||
+        typeof food.price !== "number" ||
+        food.price <= 0
+      ) {
+        return res.status(400).json({
+          message: "Each food must have a valid name and price"
+        });
+      }
+    }
+
+    const restaurant = await Restaurant.findById(restaurantId);
+
+    if (!restaurant) {
+      return res.status(404).json({
+        message: "Restaurant not found"
+      });
+    }
+
+    const createdFoods = await Food.insertMany(
+      foods.map(food => ({
+        restaurantId,
+        name: food.name,
+        price: food.price
+      }))
+    );
+
+    res.status(201).json({
+      message: "Foods created successfully",
+      foods: createdFoods
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
 
 // GET FOOD
 const getFoods =

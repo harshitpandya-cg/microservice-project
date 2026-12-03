@@ -1,32 +1,18 @@
 const riderService = require("../services/rider.service");
-
 const createRider = async (req, res) => {
-  try {
-    const {
-      name,
-      phone,
-      vehicle_type,
-      vehicle_number
-    } = req.body;
-
-    if (
-      !name ||
-      !phone ||
-      !vehicle_type ||
-      !vehicle_number
-    ) {
+  try{
+    const { name, phone, vehicle_type, vehicle_number } = req.body;
+    if ( !name || !phone || !vehicle_type || !vehicle_number){
       return res.status(400).json({
         message: "All rider fields are required"
       });
     }
-
     const rider = await riderService.createRider({
       name,
       phone,
       vehicle_type,
       vehicle_number
     });
-
     res.status(201).json({
       message: "Rider created successfully",
       rider
@@ -143,6 +129,7 @@ const updateDeliveryStatus = async (req, res) => {
     res.status(400).json({
       message: error.message
     });
+    console.error(error);
   }
 };
 
